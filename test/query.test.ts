@@ -1,5 +1,11 @@
 import { describe, expect, test } from "vitest";
-import { filterQuery, getQuery, withQuery } from "../src";
+import {
+  filterQuery,
+  getQuery,
+  parseQuery,
+  stringifyQuery,
+  withQuery,
+} from "../src";
 
 describe("withQuery", () => {
   const tests = [
@@ -85,6 +91,31 @@ describe("filterQuery", () => {
       expect(filterQuery(t.input, predicate)).toBe(t.out);
     });
   }
+});
+
+describe("parseQuery", () => {
+  const tests = {
+    "": {},
+    "=": {},
+    a: { a: "" },
+    "a=": { a: "" },
+    "?=value": { "": "value" },
+    "=value": { "": "value" },
+    "=a&=b": { "": ["a", "b"] },
+    "x=1&=y": { x: "1", "": "y" },
+  };
+
+  for (const t in tests) {
+    test(JSON.stringify(t), () => {
+      expect(parseQuery(t)).toEqual(tests[t]);
+    });
+  }
+
+  test("stringifyQuery/parseQuery round-trip for empty key", () => {
+    const stringified = stringifyQuery({ "": "v" });
+    expect(stringified).toBe("=v");
+    expect(parseQuery(stringified)).toEqual({ "": "v" });
+  });
 });
 
 describe("getQuery", () => {
