@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { parseURL, parseHost, parseFilename } from "../src";
+import { parseURL, parseAuth, parseHost, parseFilename } from "../src";
 
 describe("parseURL", () => {
   const tests = [
@@ -192,6 +192,27 @@ describe("parseHost", () => {
   for (const t of tests) {
     test(t.input, () => {
       expect(parseHost(t.input)).toStrictEqual(t.out);
+    });
+  }
+});
+
+describe("parseAuth", () => {
+  const tests = [
+    { input: "u:p:x", out: { username: "u", password: "p:x" } },
+    { input: "u:a:b:c", out: { username: "u", password: "a:b:c" } },
+    { input: "u:p", out: { username: "u", password: "p" } },
+    { input: "u", out: { username: "u", password: "" } },
+    { input: ":pass", out: { username: "", password: "pass" } },
+    { input: "", out: { username: "", password: "" } },
+    {
+      input: "user%40name:pa%3Ass",
+      out: { username: "user@name", password: "pa:ss" },
+    },
+  ];
+
+  for (const t of tests) {
+    test(t.input, () => {
+      expect(parseAuth(t.input)).toStrictEqual(t.out);
     });
   }
 });
